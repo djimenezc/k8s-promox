@@ -90,6 +90,9 @@ resource "proxmox_virtual_environment_vm" "k3s_workers" {
   cpu {
     cores   = var.worker_cpu
     sockets = 1
+    # Only worker-1: herdr-box runs there, and Claude Code/OpenCode need SSE4.2, which
+    # qemu64 (the provider default) hides. Changing a VM's type reboots it (T-104).
+    type = count.index == 0 ? "x86-64-v2-AES" : "qemu64"
   }
 
   memory {
